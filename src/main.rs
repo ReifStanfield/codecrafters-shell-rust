@@ -1,5 +1,6 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
+use std::process::exit;
 
 fn main() {
     // TODO: Uncomment the code below to pass the first stage
@@ -8,6 +9,12 @@ fn main() {
         io::stdout().flush().unwrap();
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
-        println!("{}: command not found", command.trim());
+        if (command != "exit") {
+            println!("{}: command not found", command.trim());
+        }
+        else {
+            exit(1)
+        }
+
     }
 }
