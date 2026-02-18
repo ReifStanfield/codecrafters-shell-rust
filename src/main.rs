@@ -9,9 +9,12 @@ fn main() {
         io::stdout().flush().unwrap();
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
-        if (command.trim() == "exit") {
-            break;
+        let args: Vec<_> = command.split_whitespace().collect();
+        match args[0] {
+            "exit" => return,
+            "echo" => println!("{}", args[1..].join(" ")),
+            _ =>
+                println!("{}: command not found", command.trim()),
         }
-            println!("{}: command not found", command.trim());
     }
 }
