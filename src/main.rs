@@ -10,7 +10,7 @@ fn main() {
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
         if (command.trim() == "exit") {
-            exit(1);
+            break;
         }
             println!("{}: command not found", command.trim());
     }
