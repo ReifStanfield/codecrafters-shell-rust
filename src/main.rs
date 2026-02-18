@@ -5,4 +5,6 @@ fn main() {
     // TODO: Uncomment the code below to pass the first stage
     print!("$ ");
     io::stdout().flush().unwrap();
+    io::stdin().read_line(&mut command).unwrap();
+    println!("{command}: command not found");
 }
