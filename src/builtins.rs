@@ -1,4 +1,4 @@
-        use std::env;
+        use std::{env, io, os};
         use std::os::unix::fs::PermissionsExt;
         use std::path::PathBuf;
 
@@ -23,4 +23,7 @@
                         }
                     })
             })
+        }
+        pub fn pwd_fn() -> Result<PathBuf, io::Error> {
+            env::current_dir()
         }

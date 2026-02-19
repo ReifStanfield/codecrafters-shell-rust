@@ -34,6 +34,17 @@ fn main() {
                     println!("{}: command not found", args[0])
                 }
             }
+            "pwd" => {
+                match builtins::pwd_fn() {
+                    Ok(path) => {
+                        println!("{}", path.display());
+                    }
+                    Err(_) => {
+                        println!("Could not find current path!");
+                    }
+
+                }
+            }
         }
     }
 }
