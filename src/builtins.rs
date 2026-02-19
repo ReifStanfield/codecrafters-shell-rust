@@ -1,4 +1,4 @@
-        use std::{env, io, os};
+        use std::{env, io };
         use std::os::unix::fs::PermissionsExt;
         use std::path::PathBuf;
 
@@ -52,8 +52,8 @@
                     Some(path) => PathBuf::from(path),
                 };
 
-                if let Err(e) = env::set_current_dir(&target) {
-                    eprintln!("cd: {}: {}", target.display(), e);
+                if let Err(_) = env::set_current_dir(&target) {
+                    eprintln!("cd: {}: No such file or directory", target.display());
                 }
             }
         }
