@@ -11,22 +11,25 @@ fn main() {
         io::stdout().flush().unwrap();
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
-        let args: Vec<_> = command.split_whitespace().collect();
+        let args: Vec<String> = command.split_whitespace().map(String::from).collect();
         let exe_path = builtins::check_path(&args[0]);
         let builtin_commands = ["exit", "type", "echo", "pwd", "cd"];
-        match args[0] {
+        match args[0].as_str() {
             "exit" => return,
-            "type" => if builtin_commands.contains(&args[1]) {
-                println!("{} is a shell builtin", args[1]);
-            }
-                else {
-                    match builtins::check_path(args[1]) {
-                        Some(path) => println!("{} is {}", args[1], path.display()),
-                        None => println!("{} not found", args[1])
-                        }
+            "type" => {
+                let Some(target) = args.get(1) else {
+                    eprintln!("Type argument not found");
+                    continue;
+                };
+                if builtin_commands.contains(&target.as_str()) {
+                    println!("{} is a shell builtin", target);
+                } else if let Some(path) = builtins::check_path(target) {
+                    println!("{} is {}", target, path.display());
                     }
+                else { println!("{} not found", target); }
+                }
             "cd" => {
-                builtins::cd::cd_fn(PathBuf::from(args[1]));
+                builtins::cd::cd_fn(&args[1..]);
             }
             "pwd" => {
                 match builtins::pwd_fn() {

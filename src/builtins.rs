@@ -30,22 +30,30 @@
 
         pub mod cd {
             use std::env;
+            use std::env::home_dir;
             use std::path::PathBuf;
 
-            pub fn cd_fn(new_path: PathBuf) {
-               match env::current_dir() {
-                   Ok(curr_path) => {
-                       match env::set_current_dir(&new_path) {
-                           Ok(_) => {
-                              return;
-                           }
-                           Err(_) => {
-                               println!("cd: {}: No such file or directory", &new_path.display());
-                            return;
-                           }
-                       }
-                   },
-                   Err(_) => println!("Could not get current directory!")
-               }
+            pub fn cd_fn(args: &[String]) {
+                let target = match args.get(0).map(String::as_str) {
+                    None | Some("~") => {
+                        env::var("HOME")
+                            .map(PathBuf::from)
+                            .unwrap_or_else(|_| PathBuf::from("/"))
+                    }
+
+                    Some(path) if path.starts_with("~/") => {
+                        let home = env::var("HOME")
+                            .map(PathBuf::from)
+                            .unwrap_or_else(|_| PathBuf::from("/"));
+
+                        home.join(&path[2..])
+                    }
+
+                    Some(path) => PathBuf::from(path),
+                };
+
+                if let Err(e) = env::set_current_dir(&target) {
+                    eprintln!("cd: {}: {}", target.display(), e);
+                }
             }
         }
