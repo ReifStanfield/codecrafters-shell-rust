@@ -1,7 +1,6 @@
 mod builtins;
-use std::env;
-#[allow(unused_imports)]
 use std::io::{self, Write};
+use std::process::Command;
 
 fn main() {
     // TODO: Uncomment the code below to pass the first stage
@@ -11,6 +10,7 @@ fn main() {
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
         let args: Vec<_> = command.split_whitespace().collect();
+        let exe_path = builtins::check_path(&args[0]);
         let builtin_commands = ["exit", "type", "echo"];
         match args[0] {
             "exit" => return,
@@ -18,14 +18,21 @@ fn main() {
                 println!("{} is a shell builtin", args[1]);
             }
                 else {
-                    match builtins::r#type::type_fn(args[1]) {
+                    match builtins::check_path(args[1]) {
                         Some(path) => println!("{} is {}", args[1], path.display()),
                         None => println!("{} not found", args[1])
                         }
                     }
             "echo" => println!("{}", args[1..].join(" ")),
-            _ =>
-                println!("{}: command not found", command.trim()),
+            _ => {
+                if let Some(exe_path) = exe_path {
+                    let cmd_args = args.get(1..).unwrap_or(&[]);
+                    Command::new(&exe_path).args(cmd_args).status().unwrap();
+                }
+                else {
+                    println!("{}: command not found", args[0])
+                }
+            }
         }
     }
 }
