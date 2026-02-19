@@ -19,7 +19,7 @@ fn main() {
             }
                 else {
                     match builtins::type_fn(args[1]) {
-                        Some(path) => println!("{} is at {}", args[1], path.display()),
+                        Some(path) => println!("{} is {}", args[1], path.display()),
                         None => println!("{} not found", args[1])
                         }
                     }
