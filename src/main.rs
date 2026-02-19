@@ -1,3 +1,5 @@
+mod builtins;
+use std::env;
 #[allow(unused_imports)]
 use std::io::{self, Write};
 
@@ -9,15 +11,18 @@ fn main() {
         let mut command = String::new();
         io::stdin().read_line(&mut command).unwrap();
         let args: Vec<_> = command.split_whitespace().collect();
-        let builtins = ["exit", "type", "echo"];
+        let builtin_commands = ["exit", "type", "echo"];
         match args[0] {
             "exit" => return,
-            "type" => if builtins.contains(&args[1]) {
+            "type" => if builtin_commands.contains(&args[1]) {
                 println!("{} is a shell builtin", args[1]);
             }
-            else {
-                println!("{}: not found", args[1]);
-            }
+                else {
+                    match builtins::type_fn(args[1]) {
+                        Some(path) => println!("{} is at {}", args[1], path.display()),
+                        None => println!("{} not found", args[1])
+                        }
+                    }
             "echo" => println!("{}", args[1..].join(" ")),
             _ =>
                 println!("{}: command not found", command.trim()),
