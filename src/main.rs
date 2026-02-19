@@ -1,6 +1,7 @@
 mod builtins;
 use std::io::{self, Write};
 use std::os::unix::process::CommandExt;
+use std::path::PathBuf;
 use std::process::Command;
 
 fn main() {
@@ -12,7 +13,7 @@ fn main() {
         io::stdin().read_line(&mut command).unwrap();
         let args: Vec<_> = command.split_whitespace().collect();
         let exe_path = builtins::check_path(&args[0]);
-        let builtin_commands = ["exit", "type", "echo", "pwd"];
+        let builtin_commands = ["exit", "type", "echo", "pwd", "cd"];
         match args[0] {
             "exit" => return,
             "type" => if builtin_commands.contains(&args[1]) {
@@ -24,6 +25,9 @@ fn main() {
                         None => println!("{} not found", args[1])
                         }
                     }
+            "cd" => {
+                builtins::cd::cd_fn(PathBuf::from(args[1]));
+            }
             "pwd" => {
                 match builtins::pwd_fn() {
                     Ok(path) => {

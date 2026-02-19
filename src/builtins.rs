@@ -27,3 +27,25 @@
         pub fn pwd_fn() -> Result<PathBuf, io::Error> {
             env::current_dir()
         }
+
+        pub mod cd {
+            use std::env;
+            use std::path::PathBuf;
+
+            pub fn cd_fn(new_path: PathBuf) {
+               match env::current_dir() {
+                   Ok(curr_path) => {
+                       match env::set_current_dir(&new_path) {
+                           Ok(_) => {
+                              return;
+                           }
+                           Err(_) => {
+                               println!("cd: {}: does not exist", &new_path.display());
+                            return;
+                           }
+                       }
+                   },
+                   Err(_) => println!("Could not get current directory!")
+               }
+            }
+        }
