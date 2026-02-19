@@ -24,16 +24,6 @@ fn main() {
                         None => println!("{} not found", args[1])
                         }
                     }
-            "echo" => println!("{}", args[1..].join(" ")),
-            _ => {
-                if let Some(exe_path) = exe_path {
-                    let cmd_args = args.get(1..).unwrap_or(&[]);
-                    Command::new(&exe_path).arg0(&args[0]).args(cmd_args).status().unwrap();
-                }
-                else {
-                    println!("{}: command not found", args[0])
-                }
-            }
             "pwd" => {
                 match builtins::pwd_fn() {
                     Ok(path) => {
@@ -43,6 +33,16 @@ fn main() {
                         println!("Could not find current path!");
                     }
 
+                }
+            }
+            "echo" => println!("{}", args[1..].join(" ")),
+            _ => {
+                if let Some(exe_path) = exe_path {
+                    let cmd_args = args.get(1..).unwrap_or(&[]);
+                    Command::new(&exe_path).arg0(&args[0]).args(cmd_args).status().unwrap();
+                }
+                else {
+                    println!("{}: command not found", args[0])
                 }
             }
         }
