@@ -40,7 +40,7 @@
                               return;
                            }
                            Err(_) => {
-                               println!("cd: {}: does not exist", &new_path.display());
+                               println!("cd: {}: No such file or directory", &new_path.display());
                             return;
                            }
                        }
