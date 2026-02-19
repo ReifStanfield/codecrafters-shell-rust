@@ -18,7 +18,7 @@ fn main() {
                 println!("{} is a shell builtin", args[1]);
             }
                 else {
-                    match builtins::type_fn(args[1]) {
+                    match builtins::r#type::type_fn(args[1]) {
                         Some(path) => println!("{} is {}", args[1], path.display()),
                         None => println!("{} not found", args[1])
                         }
