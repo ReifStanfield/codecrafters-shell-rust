@@ -12,7 +12,7 @@ fn main() {
         io::stdin().read_line(&mut command).unwrap();
         let args: Vec<_> = command.split_whitespace().collect();
         let exe_path = builtins::check_path(&args[0]);
-        let builtin_commands = ["exit", "type", "echo"];
+        let builtin_commands = ["exit", "type", "echo", "pwd"];
         match args[0] {
             "exit" => return,
             "type" => if builtin_commands.contains(&args[1]) {
