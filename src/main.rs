@@ -1,5 +1,6 @@
 mod builtins;
 use std::io::{self, Write};
+use std::os::unix::process::CommandExt;
 use std::process::Command;
 
 fn main() {
@@ -27,7 +28,7 @@ fn main() {
             _ => {
                 if let Some(exe_path) = exe_path {
                     let cmd_args = args.get(1..).unwrap_or(&[]);
-                    Command::new(&exe_path).args(cmd_args).status().unwrap();
+                    Command::new(&exe_path).arg0(&args[0]).args(cmd_args).status().unwrap();
                 }
                 else {
                     println!("{}: command not found", args[0])
