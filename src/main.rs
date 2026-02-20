@@ -1,10 +1,7 @@
 mod builtins;
-mod parser;
-
 use crate::ParseError::{TrailingBackslash, UnclosedDoubleQuote, UnclosedSingleQuote};
 use std::io::{self, Write};
 use std::mem::take;
-use std::os::unix::process::CommandExt;
 use crate::builtins::execute;
 
 fn main() {
@@ -19,8 +16,8 @@ fn main() {
         let output = execute(&argv);
 
         use std::io::Write;
-        std::io::stdout().write_all(&output.stdout).ok();
-        std::io::stderr().write_all(&output.stderr).ok();
+        io::stdout().write_all(&output.stdout).ok();
+        io::stderr().write_all(&output.stderr).ok();
 
         if output.exit { break; }
     }
@@ -76,8 +73,13 @@ fn input_tokenizer(prompt: &str) -> Result<Vec<String>, ParseError> {
                         if !curr.is_empty() {
                             result.push(take(&mut curr));
                         }
-                        chars.next(); // consume the '>'
-                        result.push("1>".to_string());
+                        chars.next();
+                        if matches!(chars.peek(), Some('>')) {
+                            chars.next();
+                            result.push("1>>".to_string())
+                        } else {
+                            result.push("1>".to_string());
+                        }
                     } else {
                         // Normal '1' character
                         curr.push('1');

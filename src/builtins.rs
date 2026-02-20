@@ -3,6 +3,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::{env, fs, io};
 use std::env::{current_dir, set_current_dir};
+use std::fs::OpenOptions;
+use std::io::Write;
 use std::mem::take;
 use std::os::unix::prelude::CommandExt;
 use std::process::Command;
@@ -45,9 +47,31 @@ impl Output {
 pub fn execute(args: &[&str]) -> Output {
     match args {
         [] => Output::new(),
-        [head @ .. , (">" | "1>"), path] => {
+        [head @ .., (">>" | "1>>"), path] => {
             let mut output = execute(head);
-            let _ = fs::write(path, take(&mut output.stdout));
+
+            if let Ok(mut f) = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+            {
+                let _ = f.write_all(&take(&mut output.stdout));
+            }
+
+            output
+        }
+        [head @ .., (">" | "1>"), path] => {
+            let mut output = execute(head);
+
+            if let Ok(mut f) = OpenOptions::new()
+                .create(true)
+                .write(true)
+                .truncate(true)
+                .open(path)
+            {
+                let _ = f.write_all(&take(&mut output.stdout));
+            }
+
             output
         }
         [head @ .. , ("2>"), path] => {
