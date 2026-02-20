@@ -96,7 +96,7 @@ pub fn execute(args: &[&str]) -> Output {
                     Err(e) => Output::err(format!("{}: {} \n",cmd, e)),
                 }
                 } else {
-                Output::err(format!("{}: command not found", cmd))
+                Output::err(format!("{}: command not found\n", cmd))
             }
         }
         }
