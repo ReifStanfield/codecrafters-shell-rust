@@ -1,14 +1,11 @@
 mod builtins;
 mod parser;
 
-use std::fs::OpenOptions;
 use crate::ParseError::{TrailingBackslash, UnclosedDoubleQuote, UnclosedSingleQuote};
 use std::io::{self, Write};
 use std::mem::take;
 use std::os::unix::process::CommandExt;
-use std::process::{Command, Stdio};
 use crate::builtins::execute;
-use crate::parser::{parse_redirs, RedirMode};
 
 fn main() {
     loop {
@@ -84,6 +81,18 @@ fn input_tokenizer(prompt: &str) -> Result<Vec<String>, ParseError> {
                     } else {
                         // Normal '1' character
                         curr.push('1');
+                    }
+                }
+                '2' => {
+                    if matches!(chars.peek(), Some('>')) {
+                        if !curr.is_empty() {
+                            result.push(take(&mut curr));
+                        }
+                        chars.next(); // consume the '>'
+                        result.push("2>".to_string());
+                    } else {
+                        // Normal '1' character
+                        curr.push('2');
                     }
                 }
                 _ => curr.push(ch),
