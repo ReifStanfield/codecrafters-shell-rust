@@ -90,10 +90,15 @@ fn input_tokenizer(prompt: &str) -> Result<Vec<String>, ParseError> {
                         if !curr.is_empty() {
                             result.push(take(&mut curr));
                         }
-                        chars.next(); // consume the '>'
-                        result.push("2>".to_string());
+                        chars.next();
+                        if matches!(chars.peek(), Some('>')) {
+                            chars.next();
+                            result.push("2>>".to_string())
+                        } else {
+                            result.push("2>".to_string());
+                        }
                     } else {
-                        // Normal '1' character
+                        // Normal '2' character
                         curr.push('2');
                     }
                 }

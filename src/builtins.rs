@@ -74,9 +74,31 @@ pub fn execute(args: &[&str]) -> Output {
 
             output
         }
-        [head @ .. , ("2>"), path] => {
+        [head @ .., "2>>", path] => {
             let mut output = execute(head);
-            let _ = fs::write(path, take(&mut output.stderr));
+
+            if let Ok(mut f) = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+            {
+                let _ = f.write_all(&take(&mut output.stderr));
+            }
+
+            output
+        }
+        [head @ ..,"2>", path] => {
+            let mut output = execute(head);
+
+            if let Ok(mut f) = OpenOptions::new()
+                .create(true)
+                .write(true)
+                .truncate(true)
+                .open(path)
+            {
+                let _ = f.write_all(&take(&mut output.stderr));
+            }
+
             output
         }
         ["exit"] | ["exit", "0"] => Output::exit(),
